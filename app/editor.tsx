@@ -19,10 +19,10 @@ async function shrinkPhoto(file:File) {
   } finally {URL.revokeObjectURL(url);}
 }
 
-export default function Editor({reviewField,row,initialCategory,categories,peers,close,saved}:{reviewField:ReviewField|null,row:Band|null,initialCategory:string,categories:string[],peers:Band[],close:()=>void,saved:(b:Band)=>void}) {
+export default function Editor({reviewField,row,initialCategory,initialDate="",categories,peers,close,saved}:{reviewField:ReviewField|null,row:Band|null,initialCategory:string,initialDate?:string,categories:string[],peers:Band[],close:()=>void,saved:(b:Band)=>void}) {
   const dialog=useRef<HTMLDialogElement>(null);
   const [id]=useState(()=>row?.id??crypto.randomUUID());
-  const [draft,setDraft]=useState<Details>(row??{...blank,category:initialCategory});
+  const [draft,setDraft]=useState<Details>(row??{...blank,category:initialCategory,visitDate:initialDate});
   const [custom,setCustom]=useState(false);
   const [attributes,setAttributes]=useState<Criterion[]>(row?readCriteria(row.criteria):[]);
   const partnerField=reviewField==="review1"?"review2":"review1";
@@ -57,7 +57,7 @@ export default function Editor({reviewField,row,initialCategory,categories,peers
     if(issue){setError(issue);return;}
     setSaving(true);setError("");
     try {
-      saved(await saveCandidate(id,row?.version??0,fields,photo,removed));
+      saved(await saveCandidate(id,row,fields,photo,removed));
     }catch(e){setError(e instanceof Error?e.message:"연결을 확인하고 다시 저장해 주세요.");setSaving(false);}
   }
   return <dialog ref={dialog} aria-labelledby="editor-title" onCancel={e=>{e.preventDefault();if(!saving)close();}}>
@@ -73,7 +73,7 @@ export default function Editor({reviewField,row,initialCategory,categories,peers
       {preview&&<button type="button" className="linkbtn" onClick={()=>{setRemoved(true);setPhoto(null);}}>사진 지우기</button>}</div>
     {input("name","후보 이름",ring?"브랜드 또는 모델명":"업체명, 장소 또는 상품명")}{input("url","관련 링크","https://","url")}
     <div className="formgrid">{input("store",ring?"매장":"업체·지점")}<label>상태<select value={draft.stage} onChange={e=>update("stage",e.target.value)}>{stageNames(draft.category).map(s=><option key={s}>{s}</option>)}</select></label></div>
-    {input("visitDate","방문 예정일 (선택)","","date")}
+    <div className="formgrid">{input("visitDate","방문 예정일 (선택)","","date")}{input("visitTime","방문 시간 (선택)","","time")}</div>
     <details open={row?true:undefined}><summary>{ring?"착용 후기와 상담 기록":"견적·비교 기준·두 사람의 의견"}</summary>
       {input("material",profile.material)}
       {reviewField?<div className="formgrid">

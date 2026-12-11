@@ -1,7 +1,11 @@
 import {readCriteria,ringCategory,stageNames} from "./categories";
-export const blank = {category:ringCategory, criteria:"[]", name:"", store:"", url:"", stage:"관심 있음", visitDate:"", price:"", extras:"", material:"", review1:"", review2:"", delivery:"", care:""};
+export const blank = {category:ringCategory, criteria:"[]", name:"", store:"", url:"", stage:"관심 있음", previousStage:"", visitDate:"", visitTime:"", price:"", extras:"", material:"", review1:"", review2:"", delivery:"", care:""};
 export type Details = typeof blank;
 export type Band = Details & {id:string, version:number, hasPhoto:boolean};
+export function compareVisits(a:Band,b:Band,latestDayFirst=false) {
+  const dayOrder=a.visitDate.localeCompare(b.visitDate);
+  return (latestDayFirst?-dayOrder:dayOrder)||(a.visitTime||"24:00").localeCompare(b.visitTime||"24:00");
+}
 export const priceLabel = (s:string) => s ? Number(s).toLocaleString("ko-KR")+"원" : "견적 전";
 export function bandName(row:Details) {
   if (row.name) return row.name;
@@ -12,6 +16,8 @@ export function validate(fields:Details, hasPhoto:boolean) {
   if (!fields.category.trim() || fields.category.length>50) return "준비 항목 이름을 1~50자로 입력해 주세요.";
   if (!fields.name && !fields.store && !fields.url && !hasPhoto) return "후보 이름, 업체, 관련 링크, 사진 중 하나를 추가해 주세요.";
   if (!stageNames(fields.category).includes(fields.stage)) return "후보 상태를 확인해 주세요.";
+  if (fields.visitTime&&!fields.visitDate) return "방문 시간을 입력했다면 방문 예정일도 선택해 주세요.";
+  if (fields.visitTime&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(fields.visitTime)) return "방문 시간을 확인해 주세요.";
   if (fields.visitDate) {
     const date = new Date(fields.visitDate+"T00:00:00Z");
     if (!/^\d{4}-\d{2}-\d{2}$/.test(fields.visitDate) || !Number.isFinite(date.getTime()) || date.toISOString().slice(0,10)!==fields.visitDate) return "방문 날짜를 확인해 주세요.";

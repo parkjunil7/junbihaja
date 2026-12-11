@@ -1,6 +1,13 @@
 import {useState,useEffect} from "react";
 import {db} from "./db";
 import type {Band} from "./model";
+import {Aperture,Brush,Church,Flower2,Gift,Lamp,Layers,Mail,Plane,Ribbon,Shirt,Video,type LucideIcon} from "lucide-react";
+
+const categoryIcons=new Map<string,LucideIcon>([
+  ["예식장",Church],["스튜디오",Aperture],["드레스",Ribbon],["헤어·메이크업",Brush],
+  ["스드메 패키지",Layers],["본식 촬영·영상",Video],["예복·한복",Shirt],["부케·꽃장식",Flower2],
+  ["청첩장",Mail],["답례품",Gift],["신혼여행",Plane],["혼수·가전",Lamp]
+]);
 export function usePhoto(row:Band|null) {
   const id=row?.hasPhoto?row.id:"",version=row?.version;
   const [image,setImage]=useState({key:"",src:""});
@@ -14,5 +21,9 @@ export function usePhoto(row:Band|null) {
 }
 export function CandidatePhoto({row,alt}:{row:Band,alt:string}) {
   const src=usePhoto(row);
-  return src?<img src={src} alt={alt}/>:<span className="noPhoto">사진 불러오는 중</span>;
+  if(src)return <img src={src} alt={alt}/>;
+  const Icon=categoryIcons.get(row.category);
+  return <span className="noPhoto categoryIcon" aria-hidden="true">
+    {Icon?<Icon size={27} strokeWidth={1.6}/>:<span className="rings"><i/><i/></span>}
+  </span>;
 }

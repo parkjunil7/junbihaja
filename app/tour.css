@@ -1,144 +1,131 @@
 :root {
-  --ink: #293f2e;
-  --muted: #546952;
-  --plum: #234e34;
-  --tint: #e7efd9;
-  --line: #cbd6c2;
-  --paper: #fffdf7;
-  --sage: #edf2e6;
-  --accent: #879d55;
-  color: var(--ink);
+  --ink: #302637;
+  --muted: #72677e;
+  --plum: #713973;
+  --line: #dfd4e2;
+  --tint: #f3edf5;
+  --paper: #fffdff;
 }
-body { color: var(--ink); background: radial-gradient(ellipse at 75% 20%, #f3f6eb, #e5eedf); min-height: 100vh; }
-h1, h2, h3 { letter-spacing: -.055em; }
-.top { background: #fcfbf4; border-color: var(--line); }
-.wrap, .bar { width: min(1110px, 91%); }
-.wrap { padding-top: 29px; }
-.bar { height: 63px; }
-.brand {
-  color: var(--plum);
-  font: 800 1.45rem/1.2 "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
-  letter-spacing: -.08em;
-}
-.bar nav button[aria-current], .icon:hover { background: var(--tint); color: var(--plum); }
-.primary:hover, .comparebtn:enabled:hover { background: #173c25; }
-.primary:disabled, .stopControls button:disabled { background: #e7ebdf; color: #66725e; }
-.soft, .linkbtn, .icon, .product, .sectionlabel { color: var(--plum); }
-.soft, input, textarea, select, .photo-picker, .criterion-input button { border-color: #aab9a0; }
-.statebox { border: 1px dashed #aabb9c; background: var(--paper); }
-.toast { background: var(--plum); }
-:focus-visible, button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible { outline-color: #65854c; }
-.tourGrid {
-  display: grid;
-  grid-template-columns: minmax(240px, .68fr) minmax(0, 1.32fr);
-  gap: clamp(20px, 3vw, 40px);
-  align-items: start;
-}
-.tourCover {
-  overflow: hidden;
-  border: 1px solid #bfceae;
-  border-top: 6px solid var(--accent);
-  border-radius: 19px;
-  background: #e0e6c7;
-  box-shadow: 0 5px 14px #34532b12;
-}
-.tourCover h1 {
-  padding: 17px 20px 12px;
-  font-size: clamp(32px, 4vw, 48px);
-  line-height: 1.18;
-  color: var(--plum);
-}
-.tourCover img {
-  display: block;
-  width: 100%;
-  height: auto;
-  mask-image: linear-gradient(to bottom, transparent, black 12%);
-}
-.nextVisit, .compareDock, .aiNote {
-  background: var(--paper);
-  border: 1px solid var(--line);
-  border-radius: 13px;
-}
-.nextVisit { margin-top: 18px; padding: 17px 20px; }
-.nextVisit h2 { font-size: 1.04rem; }
-.nextVisit p { font-size: .94rem; color: var(--muted); margin-top: 5px; }
-.nextVisit button { margin-top: 8px; justify-content: flex-start; text-align: left; width: 100%; gap: 14px; font-weight: 650; overflow-wrap: anywhere; }
+body { color: var(--ink); background: var(--paper); min-height: 100vh; }
+.top { background: var(--paper); border-color: var(--line); }
+.bar, .wrap { width: min(1320px, 93%); }
+.wrap { padding: clamp(30px, 4.2vw, 58px) 0 56px; }
+.bar { height: 76px; gap: clamp(24px, 5vw, 72px); }
+.brand { gap: 8px; font-size: 1.42rem; white-space: nowrap; }
+.rings::after { content: ""; position: absolute; left: 9px; top: 1px; width: 6px; height: 6px; background: currentColor; transform: rotate(45deg); }
+.bar nav { flex: 1; align-self: stretch; gap: clamp(12px, 2.1vw, 32px); }
+.bar nav button { padding: 0 2px; border-radius: 0; border-bottom: 3px solid transparent; }
+.bar nav button[aria-current] { background: none; border-color: var(--plum); }
+.bar nav .logout { margin-left: auto; }
+.bar nav .logout svg { display: block; }
+.primary, .soft { border-radius: 4px; }
+.primary:hover { background: #572958; }
+.primary:disabled { background: var(--tint); color: var(--muted); }
+.soft, .linkbtn, .icon { color: var(--plum); }
+.icon:hover { background: var(--tint); }
+.statebox { border: 1px dashed var(--line); background: var(--paper); border-radius: 6px; }
+.toast { z-index: 2; background: var(--plum); }
+.tourGrid { display: grid; grid-template-columns: minmax(0, 2.15fr) minmax(246px, 1fr); gap: clamp(28px, 5.5vw, 80px); align-items: start; }
 .tourStops { min-width: 0; }
-.tourStops > .sectionhead h2 { font-size: 1.55rem; }
-.tourFilters, .quoteTools { display: flex; align-items: flex-end; gap: 10px; margin: 15px 0; }
-.tourFilters label, .quoteTools label { display: grid; gap: 3px; font-size: .86rem; color: var(--muted); }
-.tourFilters label:first-child { flex: 1; }
-.tourFilters select, .quoteTools select { min-height: 40px; padding: 5px 9px; }
-.visitGroup { margin: 18px 0; }
-.visitGroup h3 { color: var(--muted); font-size: .94rem; margin: 0 0 8px; }
-.stopTicket { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; margin-bottom: 11px; overflow: hidden; box-shadow: 0 2px 0 #ccd9c530; }
-.stopBody { padding: 12px; display: grid; grid-template-columns: 64px 1fr 70px; width: 100%; text-align: left; gap: 14px; align-items: center; justify-content: stretch; }
-.stopBody:hover, .ticketActions button:hover { background: #f0f4e9; }
-.dateChip { display: grid; text-align: center; line-height: 1.16; color: var(--plum); }
-.dateChip small { font-size: 14px; }
-.dateChip b { font: 700 32px/1.1 Georgia, serif; }
-.undated b { font: inherit; font-size: 17px; font-weight: 650; line-height: 1.4; }
-.stopBody > .dateChip { border-right: 1px dashed #aebda1; padding-right: 8px; }
-.stopText { display: grid; gap: 2px; overflow-wrap: anywhere; }
-.stopText small, .stopText > span { font-size: 14px; color: var(--muted); }
-.stopText strong { font-size: 1.22rem; letter-spacing: -.05em; }
-.stopBody > img, .stopBlank { width: 70px; height: 62px; border-radius: 6px; object-fit: cover; }
-.stopBlank, .noPhoto { display: grid; place-content: center; background: var(--sage); color: var(--muted); }
-.stopControls { display: flex; justify-content: flex-end; gap: 5px; border-top: 1px solid #e3e8db; padding: 3px 9px; }
-.stopControls button, .ticketActions button { min-height: 34px; font-size: .87rem; color: var(--plum); }
-.stopControls [aria-pressed=true] { font-weight: 700; }
-.compareDock { display: flex; align-items: center; gap: 8px; padding: 14px 17px; margin-top: 19px; }
-.compareDock > div { flex: 1; min-width: 0; }
-.compareDock p { font-size: .88rem; color: var(--muted); overflow-wrap: anywhere; }
-.backLink { color: var(--plum); border-bottom: 1px solid #819674; padding: 2px 0; font-size: .94rem; }
-.quoteHeading {
-  display: flex; align-items: center; justify-content: space-between;
-  gap: 12px; background: #e1e7cd; overflow: hidden; border: 1px solid var(--line);
-  border-top: 5px solid var(--accent); border-radius: 16px 16px 0 0;
-  padding-left: 3%; margin: 17px 0 0;
-}
-.quoteHeading h1 { padding: 14px 0; font-size: clamp(25px, 4vw, 44px); line-height: 1.2; color: var(--plum); }
-.quoteHeading img { flex: none; width: clamp(100px, 18%, 188px); height: auto; mask-image: linear-gradient(to right, transparent, black 23%); }
-.quoteTools { margin: 0; padding: 10px 3%; justify-content: space-between; align-items: center; background: var(--paper); border: 1px solid var(--line); border-top: 0; flex-wrap: wrap; }
-.quoteTools label { display: flex; align-items: center; }
-.ticketTable { border-radius: 0 0 12px 12px; border-top: 0; }
-.ticketTable table { table-layout: fixed; background: var(--paper); }
-.ticketTable th, .ticketTable td { min-width: 0; border-color: var(--line); }
-.ticketTable th:first-child { width: clamp(94px, 15vw, 170px); background: var(--sage); }
-.ticketTable thead th { background: #f7f8ef; color: var(--ink); vertical-align: bottom; border-bottom: 1px solid #adbda0; }
-.ticketTable thead th + th, .ticketTable td + td { border-left: 1px solid #dbe2d4; }
-.ticketHead { display: grid; gap: 6px; text-align: left; }
-.ticketHead > img, .noPhoto { width: 100%; height: clamp(76px, 11vw, 135px); border-radius: 7px; }
-.ticketHead > img { object-fit: contain; background: #fcfbf7; }
-.noPhoto { font-size: 13px; justify-items: center; gap: 3px; font-weight: 400; }
-.ticketHead strong { font-size: 1.1rem; overflow-wrap: anywhere; }
-.ticketActions { display: flex; gap: 8px; flex-wrap: wrap; }
-.ticketActions button { padding: 0; }
-.ticketTable:has(th:nth-child(3)) table { min-width: 440px; }
-.ticketTable:has(th:nth-child(4)) table { min-width: 650px; }
-.aiNote { margin: 20px 0; padding: 20px; }
-.aiNote h2 { font-size: 1.15rem; }
-.aiNote p { margin: 8px 0 12px; }
-.aiAnswer { white-space: pre-wrap; }
-@media (max-width: 700px) {
-  .bar, .wrap { width: 92%; }
-  .wrap { padding-top: 17px; }
-  .tourGrid { grid-template-columns: 1fr; gap: 18px; }
-  .tourCover { display: flex; align-items: center; justify-content: space-between; }
-  .tourCover h1 { font-size: clamp(26px, 6vw, 36px); padding: 12px 0 12px 16px; }
-  .tourCover img { width: 46%; mask-image: linear-gradient(to right, transparent, black 20%); }
-  .nextVisit { padding: 8px 12px; margin-top: 9px; display: flex; align-items: center; gap: 10px; }
-  .nextVisit button { margin: 0; flex: 1; }
-  .nextVisit .dateChip { display: inline-flex; gap: 3px; align-items: center; }
-  .nextVisit .dateChip b { font: 650 15px/1.2 sans-serif; }
-  .nextVisit p { margin: 0; }
-  .stopBody { grid-template-columns: 48px 1fr 52px; gap: 9px; }
-  .stopBody > img, .stopBlank { width: 52px; height: 52px; }
-  .compareDock { flex-wrap: wrap; padding: 10px; }
-  .compareDock .primary { padding: 8px 10px; }
-  .ticketTable td, .ticketTable th { padding: 9px; }
-  .tourFilters { gap: 6px; }
-  .tourFilters select { font-size: .92rem; }
-}
+.tourStops > h1, .confirmedPage > h1 { font: 700 clamp(32px, 3.45vw, 46px)/1.2 var(--serif); letter-spacing: -.075em; margin: 0 0 24px; }
+.confirmedModels { margin-bottom: 32px; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
+.confirmedModels .sectionhead { gap: 10px; }
+.confirmedModels h2 { display: flex; align-items: center; gap: 7px; font-size: .88rem; color: var(--plum); overflow-wrap: anywhere; }
+.confirmedModels .linkbtn, .cancelConfirmation { font-size: .78rem; color: var(--muted); padding: 6px 2px; }
+.confirmedModel { display: grid; grid-template-columns: 84px minmax(0, 1fr) auto; align-items: center; gap: 16px; padding-top: 8px; }
+.confirmedModel + .confirmedModel { margin-top: 8px; }
+.confirmedModel > img, .confirmedModel > .noPhoto { width: 84px; height: 56px; object-fit: contain; background: var(--tint); border-radius: 2px; }
+.confirmedModel h3 { font-size: 1.15rem; letter-spacing: -.045em; overflow-wrap: anywhere; }
+.confirmedModel small { font-size: .78rem; color: var(--muted); }
+.confirmedValue { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; justify-content: end; }
+.confirmedValue strong { font-variant-numeric: tabular-nums; letter-spacing: -.045em; }
+.confirmedEmpty { color: var(--muted); margin-top: 8px; }
+.confirmedGroups { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 24px 36px; align-items: start; }
+.confirmedGroups .confirmedModels { margin: 0; }
+.journalTools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 5px 0 20px; }
+.journalTools h2 { margin-right: auto; }
+.journalTools h2 span { margin-left: 3px; color: var(--plum); font-size: 1rem; }
+.tourFilters { display: flex; gap: 6px; align-items: center; }
+.tourFilters select { width: auto; max-width: 130px; border: 0; border-radius: 2px; background: var(--paper); color: var(--ink); font-size: .84rem; padding: 7px 2px; }
+.tourFilters .icon { min-width: 28px; }
+.visitGroup { margin: 14px 0 22px; }
+.visitGroup > h3 { font-weight: 500; font-size: .79rem; color: var(--muted); margin-bottom: 3px; }
+.stopTicket { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 8px; align-items: center; position: relative; padding: 13px 0 13px 22px; min-height: 98px; }
+.stopTicket::before { content: ""; position: absolute; left: 5px; top: 0; bottom: 0; width: 1px; background: var(--line); }
+.stopTicket:first-of-type::before { top: 50%; }
+.stopTicket:last-of-type::before { bottom: 50%; }
+.stopTicket::after { content: ""; position: absolute; left: 1px; top: calc(50% - 4px); border-radius: 50%; width: 9px; height: 9px; background: var(--plum); }
+.stopBody { width: 100%; padding: 0; text-align: left; display: grid; grid-template-columns: clamp(50px, 6vw, 82px) 64px minmax(0,1fr); gap: 12px; align-items: center; justify-content: stretch; }
+.stopBody:hover strong { color: var(--plum); text-decoration: underline; text-underline-offset: 3px; }
+.stopBody > img, .stopBody .noPhoto { width: 64px; height: 56px; border-radius: 4px; object-fit: cover; }
+.categoryIcon, .confirmedModel > .categoryIcon { display: grid; place-content: center; color: var(--plum); background: radial-gradient(ellipse at 50% 37%, #fffafd, #f1e7f1); }
+.categoryIcon .rings { transform: scale(.8); }
+.dateChip small { display: block; margin-top: 2px; color: var(--muted); font: 500 .77rem/1.3 system-ui,sans-serif; letter-spacing: normal; font-variant-numeric: tabular-nums; }
+.dateChip { white-space: nowrap; font: 500 clamp(19px, 2.1vw, 27px)/1.2 Georgia, serif; letter-spacing: -.065em; color: var(--plum); }
+.undated { font: inherit; font-size: .88rem; }
+.stopText { display: grid; gap: 1px; overflow-wrap: anywhere; }
+.stopText strong { font-size: 1.1rem; line-height: 1.4; letter-spacing: -.04em; }
+.stopText > span { font-size: .94rem; font-variant-numeric: tabular-nums; }
+.stopText small { color: var(--muted); font-size: .73rem; }
+.stopControls { display: flex; gap: 4px; align-items: center; }
+.stopControls button { color: var(--muted); min-height: 34px; padding: 4px; font-size: .78rem; }
+.stopControls button:hover:enabled, .cancelConfirmation:hover:enabled { color: var(--plum); text-decoration: underline; }
+.stopControls button:disabled { opacity: .55; }
+.visitCalendar { background: var(--tint); padding: clamp(16px, 2vw, 27px); }
+.monthHeading { display: flex; align-items: center; gap: 0; padding-bottom: 15px; border-bottom: 1px solid #d8c6dd; }
+.monthHeading h2 { margin-right: auto; font: 700 1.38rem var(--serif); letter-spacing: -.065em; }
+.monthHeading .icon { min-width: 30px; color: var(--ink); }
+.monthDays { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; margin: 12px 0 20px; }
+.monthDays > * { display: grid; place-content: center; min-height: clamp(32px,3.3vw,44px); font-size: .87rem; color: var(--muted); }
+.monthDays .weekday { font-size: .78rem; }
+.monthDays .hasVisit { color: var(--plum); background: #e5d7ea; box-shadow: inset 0 -2px var(--plum); font-weight: 700; }
+.monthDays button:hover { box-shadow: inset 0 0 0 1px var(--plum); }
+.monthDays button[aria-pressed=true] { background: var(--plum); color: white; font-weight: 700; }
+.monthDays [aria-current=date] { text-decoration: underline; text-underline-offset: 4px; }
+.calendarFoot { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; border-top: 1px solid #d8c6dd; padding-top: 16px; color: var(--muted); font-size: .83rem; }
+.calendarFoot h3 { font-size: .9rem; color: var(--ink); }
+.calendarFoot h3 span { margin-left: 3px; font-size: .8rem; color: var(--plum); }
+.calendarAgenda { list-style: none; margin: 6px 0 0; padding: 0; }
+.calendarAgenda button { width: 100%; min-height: 36px; padding: 5px 0; display: grid; grid-template-columns: 2.8em 3.8em minmax(0,1fr); gap: 8px; text-align: left; font-size: .91rem; }
+.calendarAgenda small { color: var(--muted); }
+.calendarAgenda time { color: var(--plum); font-variant-numeric: tabular-nums; }
+.calendarAgenda button span { overflow-wrap: anywhere; }
+.calendarAgenda button:hover:enabled span { text-decoration: underline; text-underline-offset: 3px; }
+.calendarEmpty { margin-top: 8px; color: var(--muted); font-size: .86rem; }
+.calendarFoot .linkbtn { margin-left: auto; padding: 5px 0; }
 .partnerReview { margin: 10px 0; font-size: .91rem; }
 .partnerReview p { white-space: pre-wrap; overflow-wrap: anywhere; color: var(--muted); margin-top: 5px; }
+@media(max-width:900px) {
+  .tourGrid { gap: 24px; grid-template-columns: minmax(0,1fr) 244px; }
+  .stopTicket { grid-template-columns: minmax(0,1fr); gap: 0; }
+  .stopControls { justify-content: flex-end; }
+  .confirmedValue { flex-direction: column; align-items: end; gap: 0; }
+}
+@media(max-width:720px) {
+  .tourGrid { grid-template-columns: minmax(0,1fr); }
+  .visitCalendar { width: 100%; max-width: 440px; }
+  .bar { height: 60px; gap: 16px; }
+  .bar nav { gap: 12px; }
+  .bar nav .logout span { display: none; }
+  .stopTicket { grid-template-columns: minmax(0,1fr) auto; }
+}
+@media(max-width:520px) {
+  .bar, .wrap { width: 92%; }
+  .bar { gap: 12px; }
+  .brand { font-size: 1.14rem; gap: 3px; }
+  .brand .rings { width: 30px; transform: scale(.8); transform-origin: left center; }
+  .bar nav { gap: 8px; }
+  .bar nav button { font-size: .78rem; }
+  .journalTools { display: grid; grid-template-columns: 1fr auto; }
+  .journalTools .tourFilters { grid-row: 2; grid-column: 1/-1; }
+  .journalTools .primary { grid-row: 1; grid-column: 2; }
+  .confirmedModel { grid-template-columns: 60px minmax(0,1fr); gap: 4px 10px; }
+  .confirmedModel > img, .confirmedModel > .noPhoto { width: 60px; height: 54px; grid-row: span 2; }
+  .confirmedValue { grid-column: 2; flex-direction: row; justify-content: start; align-items: center; gap: 10px; }
+  .confirmedModel h3 { font-size: 1.03rem; }
+  .stopTicket { grid-template-columns: 1fr; padding-left: 16px; }
+  .stopBody { grid-template-columns: 47px 52px minmax(0,1fr); gap: 8px; }
+  .stopBody > img, .stopBody .noPhoto { width: 52px; height: 48px; }
+  .stopControls { justify-content: flex-end; }
+  .stopControls button { min-height: 40px; }
+}

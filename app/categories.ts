@@ -1,4 +1,5 @@
 export const ringCategory = "웨딩밴드";
+export const finalStage = "최종 후보";
 
 // The three stored keys also carry the original ring design, delivery and resizing notes.
 type Profile = {material:string, delivery:string, care:string, criteria:string[]};
@@ -24,7 +25,7 @@ export function categoryProfile(name:string):Profile {
   return profiles.get(name) ?? {material:"구성·특징", delivery:"가능 일정", care:"계약·이용 조건", criteria:[]};
 }
 export function stageNames(name:string) {
-  return ["관심 있음", name===ringCategory?"착용해 봄":"검토 중", "최종 후보", "제외"];
+  return ["관심 있음", name===ringCategory?"착용해 봄":"검토 중", finalStage, "제외"];
 }
 export type Criterion = {label:string,value:string};
 export function readCriteria(raw:string):Criterion[] {
