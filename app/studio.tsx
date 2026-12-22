@@ -3,14 +3,15 @@ import {CandidatePhoto} from "./photo";
 import {useEffect,useRef,useState} from "react";
 import {Plus, CircleCheck, RefreshCw, LogOut, Pencil} from "lucide-react";
 import VisitCalendar from "./visit-calendar";
+import Expenses from "./expenses";
 import Editor from "./editor";
 import {bandName,compareVisits,priceLabel,type ReviewField,type Band} from "./model";
 import {categoryNames,finalStage,stageNames} from "./categories";
 
-type View = "list" | "confirmed";
+type View = "list" | "confirmed" | "expenses";
 function currentView():View {
   const tab=window.location.hash.slice(1);
-  return tab==="confirmed"?"confirmed":"list";
+  return tab==="confirmed"||tab==="expenses"?tab:"list";
 }
 type ConfirmedGroupProps={
   title:string,items:Band[],linkLabel:string,onNavigate:()=>void,
@@ -111,6 +112,7 @@ export default function Studio({memberId,onLogout}:{memberId:string,onLogout:()=
   return <><header className="top"><div className="bar"><a className="brand" href="./" aria-label="준비하자 홈"><span className="rings" aria-hidden="true"><i/><i/></span>준비하자</a><nav aria-label="웨딩 준비 메뉴">
     <button aria-current={view==="list"?"page":undefined} onClick={()=>nav("list")}>웨딩 투어</button>
     <button aria-current={view==="confirmed"?"page":undefined} onClick={()=>nav("confirmed")}>확정</button>
+    <button aria-current={view==="expenses"?"page":undefined} onClick={()=>nav("expenses")}>지출 내역</button>
     <button className="logout" disabled={busy} aria-label="로그아웃" title="로그아웃" onClick={()=>onLogout().catch(()=>setNotice("로그아웃하지 못했어요. 다시 시도해 주세요."))}><LogOut size={16}/><span>로그아웃</span></button>
   </nav></div></header><main className="wrap">
   {view==="list"?<div className="tourGrid"><section className="tourStops"><h1>웨딩 투어</h1>
@@ -131,6 +133,7 @@ export default function Studio({memberId,onLogout}:{memberId:string,onLogout:()=
     <div className="statebox"><h3>{categoryRows.length?"이 상태의 후보가 없어요":"첫 방문 후보를 담아보세요"}</h3><p>{categoryRows.length?"다른 상태를 골라보세요.":"사진이나 링크만으로 시작하고, 방문일과 견적은 나중에 채워도 돼요."}</p><button className="soft" onClick={()=>categoryRows.length?setStatus("전체"):addCandidate()}>{categoryRows.length?"전체 상태 보기":"후보 추가"}</button></div>}
   </section>
     <VisitCalendar rows={rows} today={today} busy={busy||pending||failed} onOpen={editCandidate} onAdd={addCandidate}/></div>:
+    view==="expenses"?<Expenses candidates={rows.filter(row=>row.stage===finalStage)} today={today}/>:
     <section className="confirmedPage"><h1>확정</h1>
       {pending?<p className="statebox" role="status">확정 내역을 불러오는 중이에요.</p>:
         failed?<div className="statebox" role="alert">확정 내역을 불러오지 못했어요. <button className="linkbtn" onClick={load}>다시 시도</button></div>:
