@@ -15,6 +15,12 @@ export async function listCandidates():Promise<Band[]> {
     if(data.length<250)return rows;
   }
 }
+export async function importCandidates(items:Details[]):Promise<Band[]> {
+  const records=items.map(details=>({id:crypto.randomUUID(),details}));
+  const {data,error}=await db.from("wedding_candidates").insert(records).select(columns);
+  if(error)throw Error("목록을 저장하지 못했어요. 로그인 상태와 연결을 확인해 주세요.");
+  return data.map(unpack);
+}
 export async function saveCandidate(id:string,previous:Band|null,details:Details,photo:Blob|null,remove:boolean) {
   const version=previous?.version??0;
   const previousStage=details.stage===finalStage

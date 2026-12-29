@@ -1,4 +1,5 @@
-import {toggleCandidateConfirmation,listCandidates,memberReviewField} from "./db";
+import {toggleCandidateConfirmation,listCandidates,memberReviewField,importCandidates} from "./db";
+import Partners from "./partners";
 import {CandidatePhoto} from "./photo";
 import {useEffect,useRef,useState} from "react";
 import {Plus, CircleCheck, RefreshCw, LogOut, Pencil} from "lucide-react";
@@ -8,10 +9,10 @@ import Editor from "./editor";
 import {bandName,compareVisits,priceLabel,type ReviewField,type Band} from "./model";
 import {categoryNames,finalStage,stageNames} from "./categories";
 
-type View = "list" | "confirmed" | "expenses";
+type View = "list" | "confirmed" | "expenses" | "partners";
 function currentView():View {
   const tab=window.location.hash.slice(1);
-  return tab==="confirmed"||tab==="expenses"?tab:"list";
+  return tab==="confirmed"||tab==="expenses"||tab==="partners"?tab:"list";
 }
 type ConfirmedGroupProps={
   title:string,items:Band[],linkLabel:string,onNavigate:()=>void,
@@ -39,7 +40,7 @@ function DateChip({date,time}:{date:string,time:string}) {
 export default function Studio({memberId,onLogout}:{memberId:string,onLogout:()=>Promise<void>}) {
   const [category,setCategory]=useState(""),[status,setStatus]=useState("전체");
   const [rows,setRows]=useState<Band[]>([]),[view,setView]=useState<View>(currentView);
-  const [edit,setEdit]=useState<{row:Band|null,initialDate?:string}>(),[pending,setPending]=useState(true),[failed,setFailed]=useState(false),[notice,setNotice]=useState("");
+  const [edit,setEdit]=useState<{row:Band|null,initialDate?:string,category?:string}>(),[pending,setPending]=useState(true),[failed,setFailed]=useState(false),[notice,setNotice]=useState("");
   const [confirming,setConfirming]=useState<string|null>(null);
   const busy=confirming!==null;
   const [reviewField,setReviewField]=useState<ReviewField|null>(null);
@@ -97,7 +98,8 @@ export default function Studio({memberId,onLogout}:{memberId:string,onLogout:()=
     setEdit(undefined);setNotice("후보를 저장했어요.");if(!reviewField)void load();
   }
   const categories=[...new Set([...categoryNames,...rows.map(b=>b.category)])];
-  const categoryRows=category?rows.filter(b=>b.category===category):rows;
+  const tourRows=rows.filter(row=>!row.comparisonOnly||row.visitDate||row.stage===finalStage);
+  const categoryRows=category?tourRows.filter(b=>b.category===category):tourRows;
   const visibleConfirmed=categoryRows.filter(row=>row.stage===finalStage);
   const confirmedByCategory=new Map<string,Band[]>();
   for(const row of rows){
@@ -111,6 +113,7 @@ export default function Studio({memberId,onLogout}:{memberId:string,onLogout:()=
   const groups=[{name:"예정된 방문",items:filtered.filter(b=>b.visitDate>=today).sort(compareVisits)},{name:"일정 미정",items:filtered.filter(b=>!b.visitDate)},{name:"지난 방문",items:filtered.filter(b=>b.visitDate&&b.visitDate<today).sort((a,b)=>compareVisits(a,b,true))}];
   return <><header className="top"><div className="bar"><a className="brand" href="./" aria-label="준비하자 홈"><span className="rings" aria-hidden="true"><i/><i/></span>준비하자</a><nav aria-label="웨딩 준비 메뉴">
     <button aria-current={view==="list"?"page":undefined} onClick={()=>nav("list")}>웨딩 투어</button>
+    <button aria-current={view==="partners"?"page":undefined} onClick={()=>nav("partners")}>업체 비교</button>
     <button aria-current={view==="confirmed"?"page":undefined} onClick={()=>nav("confirmed")}>확정</button>
     <button aria-current={view==="expenses"?"page":undefined} onClick={()=>nav("expenses")}>지출 내역</button>
     <button className="logout" disabled={busy} aria-label="로그아웃" title="로그아웃" onClick={()=>onLogout().catch(()=>setNotice("로그아웃하지 못했어요. 다시 시도해 주세요."))}><LogOut size={16}/><span>로그아웃</span></button>
@@ -132,7 +135,15 @@ export default function Studio({memberId,onLogout}:{memberId:string,onLogout:()=
       <button disabled={confirming===b.id} aria-label={bandName(b)+" 기록 수정"} title="기록 수정" onClick={()=>editCandidate(b)}><Pencil size={15}/></button></div></article>)}</section>):
     <div className="statebox"><h3>{categoryRows.length?"이 상태의 후보가 없어요":"첫 방문 후보를 담아보세요"}</h3><p>{categoryRows.length?"다른 상태를 골라보세요.":"사진이나 링크만으로 시작하고, 방문일과 견적은 나중에 채워도 돼요."}</p><button className="soft" onClick={()=>categoryRows.length?setStatus("전체"):addCandidate()}>{categoryRows.length?"전체 상태 보기":"후보 추가"}</button></div>}
   </section>
-    <VisitCalendar rows={rows} today={today} busy={busy||pending||failed} onOpen={editCandidate} onAdd={addCandidate}/></div>:
+    <VisitCalendar rows={tourRows} today={today} busy={busy||pending||failed} onOpen={editCandidate} onAdd={addCandidate}/></div>:
+    view==="partners"?(pending?<p className="statebox" role="status">업체를 불러오는 중이에요.</p>:
+      failed?<p className="statebox" role="alert">업체를 불러오지 못했어요. <button className="linkbtn" onClick={load}>다시 시도</button></p>:
+      <Partners rows={rows} onAdd={category=>setEdit({row:null,category})} onEdit={editCandidate}
+        onImport={async items=>{
+          const added=await importCandidates(items);
+          ++sequence.current;
+          setRows(list=>[...added,...list.filter(row=>!added.some(item=>item.id===row.id))]);
+        }}/>):
     view==="expenses"?<Expenses candidates={rows.filter(row=>row.stage===finalStage)} today={today}/>:
     <section className="confirmedPage"><h1>확정</h1>
       {pending?<p className="statebox" role="status">확정 내역을 불러오는 중이에요.</p>:
@@ -140,6 +151,6 @@ export default function Studio({memberId,onLogout}:{memberId:string,onLogout:()=
         confirmedByCategory.size===0?<div className="statebox"><h2>아직 확정한 후보가 없어요.</h2><p>웨딩 투어에서 후보를 확정하면 여기에 모여요.</p><button className="soft" onClick={()=>nav("list")}>웨딩 투어 보기</button></div>:
         <div className="confirmedGroups">{categories.filter(name=>confirmedByCategory.has(name)).map(name=><ConfirmedGroup key={name} title={name} items={confirmedByCategory.get(name)!} linkLabel="후보 보기" onNavigate={()=>{selectCategory(name);nav("list");}} busy={busy} onCancel={toggleConfirmation}/>)}</div>}
     </section>}
-  </main>{edit&&<Editor reviewField={reviewField} row={edit.row} initialDate={edit.initialDate} initialCategory={category} categories={categories} peers={rows} close={()=>setEdit(undefined)} saved={saved}/>}
+  </main>{edit&&<Editor reviewField={reviewField} row={edit.row} initialDate={edit.initialDate} initialCategory={edit.category??category} categories={categories} peers={rows} close={()=>setEdit(undefined)} saved={saved}/>}
   <div className={notice?"toast":"sr"} role="status">{notice}</div></>;
 }

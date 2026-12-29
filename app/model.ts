@@ -1,5 +1,5 @@
 import {readCriteria,ringCategory,stageNames} from "./categories";
-export const blank = {category:ringCategory, criteria:"[]", name:"", store:"", url:"", stage:"관심 있음", previousStage:"", visitDate:"", visitTime:"", price:"", extras:"", material:"", review1:"", review2:"", delivery:"", care:""};
+export const blank = {category:ringCategory, criteria:"[]", name:"", store:"", url:"", stage:"관심 있음", previousStage:"", visitDate:"", visitTime:"", price:"", extras:"", material:"", review1:"", review2:"", delivery:"", care:"", comparisonOnly:"", partnerOrder:"", routeInfo:""};
 export type Details = typeof blank;
 export type Band = Details & {id:string, version:number, hasPhoto:boolean};
 export function compareVisits(a:Band,b:Band,latestDayFirst=false) {

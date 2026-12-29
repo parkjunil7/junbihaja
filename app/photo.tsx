@@ -6,7 +6,8 @@ import {Aperture,Brush,Church,Flower2,Gift,Lamp,Layers,Mail,Plane,Ribbon,Shirt,V
 const categoryIcons=new Map<string,LucideIcon>([
   ["예식장",Church],["스튜디오",Aperture],["드레스",Ribbon],["헤어·메이크업",Brush],
   ["스드메 패키지",Layers],["본식 촬영·영상",Video],["예복·한복",Shirt],["부케·꽃장식",Flower2],
-  ["청첩장",Mail],["답례품",Gift],["신혼여행",Plane],["혼수·가전",Lamp]
+  ["청첩장",Mail],["답례품",Gift],["신혼여행",Plane],["혼수·가전",Lamp],
+  ["본식스냅",Aperture],["본식DVD",Video],["아이폰스냅",Aperture],["혼주메이크업",Brush],["예복",Shirt],["한복",Shirt]
 ]);
 export function usePhoto(row:Band|null) {
   const id=row?.hasPhoto?row.id:"",version=row?.version;

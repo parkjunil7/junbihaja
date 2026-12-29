@@ -4,7 +4,7 @@ import {usePhoto} from "./photo";
 import {useEffect,useRef,useState} from "react";
 import {Camera, X} from "lucide-react";
 import {blank,validate,reviewLabels,type ReviewField,type Band,type Details} from "./model";
-import {categoryProfile,readCriteria,ringCategory,stageNames,type Criterion} from "./categories";
+import {categoryProfile,partnerCategories,readCriteria,ringCategory,stageNames,type Criterion} from "./categories";
 
 async function shrinkPhoto(file:File) {
   const url=URL.createObjectURL(file);
@@ -28,7 +28,7 @@ export default function Editor({reviewField,row,initialCategory,initialDate="",c
   const partnerField=reviewField==="review1"?"review2":"review1";
   const profile=categoryProfile(draft.category);
   const ring=draft.category===ringCategory;
-  const suggested=[...new Set([...profile.criteria,...peers.filter(b=>b.category===draft.category).flatMap(b=>readCriteria(b.criteria).map(c=>c.label))])];
+  const suggested=[...new Set([...profile.criteria,...peers.filter(b=>b.category===draft.category).flatMap(b=>readCriteria(b.criteria).map(c=>c.label)).filter(label=>!label.startsWith("상세 · ")&&label!=="공통 안내")])];
   function setAttribute(label:string,value:string) {
     setAttributes(items=>[...items.filter(c=>c.label!==label),{label,value}]);
   }
@@ -51,6 +51,7 @@ export default function Editor({reviewField,row,initialCategory,initialDate="",c
     e.preventDefault(); if(saving||reading)return;
     const fields={...blank};
     for(const k of Object.keys(blank) as (keyof Details)[]) fields[k]=draft[k].trim();
+    fields.comparisonOnly="";
     for(const key of ["review1","review2"] as const)if(key!==reviewField)fields[key]=row?.[key]??"";
     fields.criteria=JSON.stringify(attributes.filter(c=>c.value.trim() || extraLabels.includes(c.label)));
     const issue=validate(fields,!!photo||!!(row?.hasPhoto&&!removed));
@@ -62,7 +63,7 @@ export default function Editor({reviewField,row,initialCategory,initialDate="",c
   }
   return <dialog ref={dialog} aria-labelledby="editor-title" onCancel={e=>{e.preventDefault();if(!saving)close();}}>
     <form onSubmit={save}><div className="dialog-head"><h2 id="editor-title">{row?"후보 기록":"후보 추가"}</h2><button type="button" className="icon" disabled={saving} onClick={close} aria-label="닫기"><X/></button></div>
-    <p className="hint">준비 항목을 고르고 사진이나 링크로 후보를 담아보세요.</p>
+    <p className="hint">{row?.comparisonOnly?"저장하면 업체 비교에 남고 웨딩 투어 방문 일지에도 추가돼요.":"준비 항목을 고르고 사진이나 링크로 후보를 담아보세요."}</p>
     <label>준비 항목<select required disabled={!!row} value={custom?"new":draft.category?"category-"+draft.category:""} onChange={e=>chooseCategory(e.target.value==="new"?"":e.target.value.slice(9))}>
       <option disabled value="">항목 선택</option>
       {categories.map(name=><option key={name} value={"category-"+name}>{name}</option>)}<option value="new">＋ 새 준비 항목 직접 입력</option>
@@ -74,7 +75,7 @@ export default function Editor({reviewField,row,initialCategory,initialDate="",c
     {input("name","후보 이름",ring?"브랜드 또는 모델명":"업체명, 장소 또는 상품명")}{input("url","관련 링크","https://","url")}
     <div className="formgrid">{input("store",ring?"매장":"업체·지점")}<label>상태<select value={draft.stage} onChange={e=>update("stage",e.target.value)}>{stageNames(draft.category).map(s=><option key={s}>{s}</option>)}</select></label></div>
     <div className="formgrid">{input("visitDate","방문 예정일 (선택)","","date")}{input("visitTime","방문 시간 (선택)","","time")}</div>
-    <details open={row?true:undefined}><summary>{ring?"착용 후기와 상담 기록":"견적·비교 기준·두 사람의 의견"}</summary>
+    <details open={!!row||partnerCategories.includes(draft.category)||undefined}><summary>{ring?"착용 후기와 상담 기록":"견적·비교 기준·두 사람의 의견"}</summary>
       {input("material",profile.material)}
       {reviewField?<div className="formgrid">
         <label>{reviewLabels[reviewField]}<textarea value={draft[reviewField]} maxLength={2000} placeholder="마음에 든 점과 고민되는 점" onChange={e=>update(reviewField,e.target.value)}/></label>
@@ -84,7 +85,9 @@ export default function Editor({reviewField,row,initialCategory,initialDate="",c
       {input("extras","추가금·포함 사항")}
       <div className="formgrid">{input("delivery",profile.delivery)}{input("care",profile.care)}</div>
       <div className="formgrid">{[...new Set([...suggested,...extraLabels,...attributes.map(c=>c.label)])].map(label=><label key={label}>{label}
-        <input maxLength={2000} value={attributes.find(c=>c.label===label)?.value??""} onChange={e=>setAttribute(label,e.target.value)}/></label>)}</div>
+        {partnerCategories.includes(draft.category)?
+          <textarea maxLength={2000} value={attributes.find(c=>c.label===label)?.value??""} onChange={e=>setAttribute(label,e.target.value)}/>:
+          <input maxLength={2000} value={attributes.find(c=>c.label===label)?.value??""} onChange={e=>setAttribute(label,e.target.value)}/>}</label>)}</div>
       <CriterionInput onAdd={label=>{if(suggested.includes(label)||extraLabels.includes(label)||attributes.some(c=>c.label===label))return false;setExtraLabels(a=>[...a,label]);setAttribute(label,"");return true;}}/>
     </details>
     {error&&<p className="error" role="alert">{error}</p>}

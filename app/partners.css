@@ -1,0 +1,110 @@
+.partnerTitle,.partnerActions,.partnerTools,.partnerTools label,.vendorScroll th div,.vendorScroll a,.vendorScroll small,.importFoot {
+  display:flex; align-items:center; gap:10px;
+}
+.partnerTitle {justify-content:space-between;flex-wrap:wrap;gap:18px}
+.partnerTitle p {font:600 .8rem Georgia,serif;letter-spacing:.22em;color:var(--plum);margin-bottom:8px}
+.partnerTitle h1 {font:700 clamp(32px,3.45vw,46px)/1.2 var(--serif);letter-spacing:-.075em}
+.partnerTabs {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin:32px 0 28px;background:#f7f4f8;border-radius:8px;padding:5px;gap:4px}
+.partnerTabs button {padding:12px 0;color:#685b73;font-size:.93rem;border-radius:5px}
+.partnerTabs span {font-size:.8rem;opacity:.82}
+.partnerTabs button[aria-pressed=true],.pickToggle[aria-pressed=true] {background:var(--plum);color:white;font-weight:700}
+.partnerTabs button[aria-pressed=false]:hover {background:#eee5f2}
+.partnerTools {flex-wrap:wrap;margin:0 0 14px}
+.partnerTools h2 span {font-size:.9rem;color:var(--plum);margin:0 8px 0 3px}
+.partnerTools label {margin-left:auto;color:var(--plum);gap:3px;max-width:100%}
+.partnerTools select {width:auto;max-width:210px;font-size:.86rem;border:0;background:none;padding:8px 0;cursor:pointer}
+.pickToggle,.clearPicks {font-size:.81rem;color:var(--plum);padding:7px 10px;border-radius:5px}
+.pickToggle {background:var(--tint)}
+.pickToggle:disabled {color:var(--muted);background:#f6f4f7}
+.clearPicks {text-decoration:underline;padding-inline:0}
+.vendorScroll {overflow:auto;max-height:72dvh;border-block:1px solid var(--line);background:white}
+.vendorScroll table {font-size:.94rem;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.vendorScroll :is(td,th) {padding:19px 16px;min-width:125px;max-width:270px;vertical-align:middle;line-height:1.6}
+.vendorScroll th:first-child {min-width:184px;width:18%;background:#fff;border-right:1px solid #efeaf1}
+.vendorScroll thead th,.vendorScroll thead th:first-child {background:#f5f0f7;position:sticky;top:0;z-index:2;font-size:.85rem;padding-block:13px;color:#57365d}
+.vendorScroll thead th:first-child {z-index:3}
+.vendorScroll tbody tr:is(.isPicked,:hover) :is(td,th) {background-color:#fbf7fc}
+.vendorScroll .ordered {color:var(--plum);font-weight:700;background:#fbf7fc}
+.vendorScroll label,.importRow label {cursor:pointer;display:flex;gap:9px;align-items:center;font-weight:700}
+.vendorScroll input,.importRow input {height:16px;width:16px;margin:0;flex:none;accent-color:var(--plum);cursor:pointer}
+.vendorScroll th div {flex-wrap:wrap;gap:4px 12px;margin:4px 0 0 25px}
+.vendorScroll th :is(a,button,small) {font-weight:500;font-size:.76rem;color:var(--plum);text-decoration:none;padding:3px 0;gap:3px}
+.vendorScroll .addressColumn {min-width:208px;width:23%}
+.vendorScroll .distanceColumn {min-width:136px}
+.vendorScroll a.venueDistance {width:fit-content;gap:5px;color:var(--plum);font-weight:700;text-decoration:none;white-space:nowrap}
+.mobileAddress a.venueDistance {font-size:.81rem;margin-bottom:3px}
+.partnerLegend a {color:var(--plum);text-underline-offset:3px}
+.vendorScroll th button.showDetails {color:var(--plum);background:var(--tint);padding:4px 7px;border-radius:4px;font-weight:650}
+.vendorScroll .appointment {display:block;font-size:.84rem;color:var(--plum);white-space:nowrap}
+.appointment svg {vertical-align:middle;margin-right:5px}
+.appointment strong {display:block;margin-left:21px;font-size:1.04rem}
+.vendorScroll .addressEntry,.venueEstimate {display:block}
+.addressEntry+.addressEntry,.distanceColumn>*+* {margin-top:7px}
+.vendorScroll .venueEstimate {color:var(--muted);white-space:nowrap;font-size:.86rem}
+.mobileAddress .venueEstimate {font-size:.73rem}
+.vendorScroll .multiLine {white-space:pre-line}
+.vendorScroll table.makeupTable :is(td,th) {padding-inline:10px;min-width:96px;font-size:.86rem}
+.vendorScroll table.makeupTable th:first-child {min-width:150px;width:14%}
+.vendorScroll table.makeupTable .addressColumn {min-width:170px;width:17%}
+.vendorScroll table.makeupTable .distanceColumn {min-width:145px}
+.vendorScroll table.makeupTable td:last-child {min-width:159px}
+.vendorScroll table.makeupTable .venueDistance {font-size:.8rem}
+.partnerExport {color:var(--plum);margin-block:18px}
+.partnerExport textarea {margin-top:12px;height:185px;font-size:.83rem}
+.vendorDetails {width:min(680px,94vw);padding:0 24px 22px}
+.vendorDetails header {background:white;position:sticky;top:0;padding:16px 0;border-bottom:1px solid var(--line)}
+.vendorDetails h3 {font-size:1rem;color:var(--plum);margin:18px 0 8px}
+.vendorDetails ul {font-size:.91rem;line-height:1.7;overflow-wrap:anywhere;margin:0;padding-left:19px}
+.vendorDetails li {padding:4px 0}
+.vendorDetails li::marker {color:#a378a5}
+.vendorScroll .mobileAddress {display:none}
+.vendorScroll a.shopAddress {color:var(--plum);font-size:.87rem;text-decoration:none;align-items:flex-start;gap:5px;text-wrap:pretty}
+.vendorScroll .shopAddress svg {flex:none;margin-top:3px}
+.vendorScroll a.addressSource {width:fit-content;font-size:.72rem;gap:3px;color:var(--muted);text-decoration:none;margin:3px 0 0 20px}
+.vendorScroll a:hover {text-decoration:underline;text-underline-offset:3px}
+.vendorScroll th small {margin-left:25px}
+.vendorScroll th :is(a,button):hover {text-decoration:underline}
+.vendorScroll .detailLine {display:block;font-size:.82rem;color:var(--muted);font-weight:400}
+.vendorScroll .benefits {min-width:204px;font-size:.84rem;line-height:1.7;color:var(--plum)}
+.benefits div {padding-left:12px;position:relative}
+.benefits div:before {content:"";height:4px;width:4px;border-radius:50%;background:#a378a5;position:absolute;left:0;top:.72em}
+.unlisted {color:#938999}
+.partnerLegend,.importFoot p,.partnerMessage {font-size:.82rem;color:var(--muted);margin:12px 0}
+.partnerNotes {background:#f6f2f7;color:#5e5168;white-space:pre-line;padding:16px 20px;font-size:.9rem;line-height:1.9;border-left:3px solid #bc9ebf;margin-top:20px;overflow-wrap:anywhere}
+.plannerImport {padding:22px 24px 0;width:min(640px,94vw)}
+.plannerImport textarea {min-height:160px;font-size:.91rem}
+.importRow {padding:12px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.importRow p {white-space:pre-line;margin:4px 0 0 25px;color:var(--muted);font-size:.85rem}
+.importFoot {position:sticky;bottom:0;padding:12px 0;background:white;justify-content:space-between}
+.importFoot button {flex:none}
+@media(max-width:1120px) {
+  .vendorScroll .addressColumn,.vendorScroll .distanceColumn {display:none}
+  .vendorScroll .mobileAddress {display:block;margin-top:5px}
+  .vendorScroll .mobileAddress a.shopAddress {font-size:.76rem;line-height:1.45}
+  .vendorScroll .mobileAddress .addressSource {display:none}
+}
+@media(max-width:850px) {
+  .partnerTabs {grid-template-columns:repeat(3,1fr);margin:22px 0}
+}
+@media(max-width:600px) {
+  .partnerTabs button {font-size:.8rem;padding:10px 0;gap:4px;letter-spacing:-.04em}
+  .partnerTabs span {font-size:.71rem}
+  .partnerTools {gap:6px}
+  .partnerTools h2 {font-size:1.1rem}
+  .partnerTools h2 span {margin-right:2px}
+  .partnerTools select {font-size:.78rem;max-width:155px}
+  .partnerActions button,.importFoot button {font-size:.83rem;padding:8px 12px;min-height:39px}
+  .vendorScroll :is(td,th) {min-width:116px;padding:14px 9px;font-size:.85rem}
+  .vendorScroll th:first-child {min-width:132px;max-width:145px}
+  .vendorScroll th div,.vendorScroll th small {margin-left:0}
+  .vendorScroll label {gap:5px}
+  .partnerNotes {padding:10px 12px;font-size:.82rem}
+  .plannerImport {padding:18px 16px 0}
+}
+@media(max-width:450px) {
+  .bar {height:auto;flex-wrap:wrap;gap:0;padding-top:10px;position:relative}
+  .bar nav {flex-basis:100%;justify-content:space-between}
+  .bar nav button {font-size:.85rem}
+  .bar nav .logout {position:absolute;right:0;top:5px;padding:0 6px}
+  .partnerTabs {padding:3px;gap:3px}
+}
