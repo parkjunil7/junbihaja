@@ -8,7 +8,7 @@ const categoryIcons=new Map<string,LucideIcon>([
   ["스드메 패키지",Layers],["본식 촬영·영상",Video],["예복·한복",Shirt],["부케·꽃장식",Flower2],
   ["청첩장",Mail],["답례품",Gift],["신혼여행",Plane],["혼수·가전",Lamp],
   ["본식스냅",Camera],["본식DVD",Video],["아이폰스냅",Smartphone],["혼주메이크업",Brush],["예복",Shirt],["한복",Shirt],
-  ["플래너",ClipboardList],["사회자",Mic],["본식 사회자",Mic]
+  ["플래너",ClipboardList],["헤어변형",Brush],["사회자",Mic],["본식 사회자",Mic]
 ]);
 export function usePhoto(row:Band|null) {
   const id=row?.hasPhoto?row.id:"",version=row?.version;

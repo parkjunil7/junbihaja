@@ -23,23 +23,49 @@ export function won(amount: number) {
   return amount.toLocaleString("ko-KR") + "원";
 }
 
-export function contractTotals(candidates: Band[], expenses: Expense[]) {
-  const amounts = new Map<string, number | null>();
-  const manual = expenses.filter(item => item.candidate_id === null);
+function vendorName(name: string) {
+  return name.normalize("NFC").replace(/\s+/g, "").toLowerCase();
+}
+
+function sameVendor(candidate: Band, item: Expense, onlyPair: boolean) {
+  const name = vendorName(candidate.name || candidate.store);
+  const expenseName = vendorName(item.name);
+  if (!name || !expenseName) return false;
+  if (name === expenseName) return true;
+  if (candidate.category === "스튜디오") {
+    const studio = (s: string) => s.replace(/^스튜디오|스튜디오$/g, "");
+    return !!studio(name) && studio(name) === studio(expenseName);
+  }
+  // 플래너가 양쪽에 한 곳씩일 때만 긴 한글 상호의 마지막 모음 표기 차이를 허용한다.
+  if (candidate.category !== "플래너" || !onlyPair || !/^[가-힣]{4,}$/.test(name)) return false;
+  const a = name.normalize("NFD"), b = expenseName.normalize("NFD");
+  return /[ᅡᅥ]$/.test(a) && /[ᅡᅥ]$/.test(b) && a.slice(0, -1) === b.slice(0, -1);
+}
+
+export function matchContracts(candidates: Band[], expenses: Expense[]) {
+  const linked = new Map<string, Expense>();
+  const standalone: Expense[] = [];
   for (const item of expenses) {
-    if (item.candidate_id) amounts.set(item.candidate_id, item.total);
+    if (item.candidate_id) linked.set(item.candidate_id, item);
   }
-  // 직접 입력한 지출은 양쪽에서 항목과 업체명이 유일하게 일치해야 한다.
-  for (const row of candidates) {
-    const name = (row.name || row.store).trim();
-    if (!name || amounts.has(row.id)) continue;
-    const matches = manual.filter(item =>
-      normalizeCategory(item.category) === row.category && item.name.trim() === name);
-    if (matches.length !== 1) continue;
-    if (candidates.some(other => other.id !== row.id && other.category === row.category && (other.name || other.store).trim() === name)) continue;
-    amounts.set(row.id, matches[0].total);
+  const manual = expenses.filter(item => !item.candidate_id);
+  for (const item of manual) {
+    const category = normalizeCategory(item.category);
+    const group = candidates.filter(c => c.category === category);
+    if (!group.length) {
+      if (item.total !== null) standalone.push({...item, category});
+      continue;
+    }
+    const records = manual.filter(e => normalizeCategory(e.category) === category);
+    const onlyPair = group.length === 1 && records.length === 1;
+    const matches = group.filter(c => sameVendor(c, item, onlyPair));
+    if (matches.length !== 1 || linked.has(matches[0].id)) continue;
+    const candidate = matches[0];
+    if (records.filter(e => sameVendor(candidate, e, onlyPair)).length === 1) {
+      linked.set(candidate.id, item);
+    }
   }
-  return amounts;
+  return {linked, standalone};
 }
 
 export function paidAmount(expense: Expense) {

@@ -63,8 +63,8 @@ export function useExpenses(view: string | null) {
   return {items, failed, load, refreshAfterSave: () => {setItems(undefined);void load();}};
 }
 
-type ExpensesProps = {candidates: Band[], today: string, expenses: ReturnType<typeof useExpenses>};
-export default function Expenses({candidates, today, expenses}: ExpensesProps) {
+type ExpensesProps = {available: Band[], today: string, expenses: ReturnType<typeof useExpenses>};
+export default function Expenses({available, today, expenses}: ExpensesProps) {
   const {items, failed, load, refreshAfterSave} = expenses;
   const [editing, setEditing] = useState<Expense>();
   function add(category = "", candidate?: Band) {
@@ -75,7 +75,6 @@ export default function Expenses({candidates, today, expenses}: ExpensesProps) {
       payments: [{kind: "계약금", amount: 0, date: "", paid: false}]
     });
   }
-  const available = candidates.filter(c => !items?.some(item => item.candidate_id === c.id));
   const venues = available.filter(c => c.category === "예식장");
   const due = (items ?? []).flatMap(item => item.payments.filter(p => !p.paid && p.date)
     .map(payment => ({item, payment}))).sort((a, b) => a.payment.date.localeCompare(b.payment.date));
