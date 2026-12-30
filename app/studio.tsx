@@ -1,13 +1,13 @@
 import {toggleCandidateConfirmation,listCandidates,memberReviewField,importCandidates} from "./db";
 import Partners from "./partners";
-import {CandidatePhoto} from "./photo";
+import {CandidatePhoto,CategoryIcon} from "./photo";
 import {useEffect,useRef,useState} from "react";
-import {Plus, CircleCheck, RefreshCw, LogOut, Pencil} from "lucide-react";
+import {Plus, CircleCheck, CircleDashed, RefreshCw, LogOut, Pencil} from "lucide-react";
 import VisitCalendar from "./visit-calendar";
 import Expenses from "./expenses";
 import Editor from "./editor";
 import {bandName,compareVisits,priceLabel,type ReviewField,type Band} from "./model";
-import {categoryNames,finalStage,stageNames} from "./categories";
+import {categoryNames,checklistCategories,finalStage,hiddenUndecidedCategories,stageNames} from "./categories";
 
 type View = "list" | "confirmed" | "expenses" | "partners";
 function currentView():View {
@@ -107,6 +107,8 @@ export default function Studio({memberId,onLogout}:{memberId:string,onLogout:()=
     const group=confirmedByCategory.get(row.category);
     if(group)group.push(row);else confirmedByCategory.set(row.category,[row]);
   }
+  const checklist=new Set([...checklistCategories,...rows.filter(row=>row.stage!=="제외").map(row=>row.category)]);
+  const undecided=categories.filter(name=>checklist.has(name)&&!confirmedByCategory.has(name)&&!hiddenUndecidedCategories.has(name));
   const stages=category?stageNames(category):["관심 있음","검토 중","착용해 봄",finalStage,"제외"];
   const filtered=categoryRows.filter(b=>status==="전체"||b.stage===status);
   const today=new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Seoul"}).format(new Date());
@@ -145,11 +147,20 @@ export default function Studio({memberId,onLogout}:{memberId:string,onLogout:()=
           setRows(list=>[...added,...list.filter(row=>!added.some(item=>item.id===row.id))]);
         }}/>):
     view==="expenses"?<Expenses candidates={rows.filter(row=>row.stage===finalStage)} today={today}/>:
-    <section className="confirmedPage"><h1>확정</h1>
+    <section className="confirmedPage"><h1>확정 {!pending&&!failed&&<span>{confirmedByCategory.size}개</span>}</h1>
       {pending?<p className="statebox" role="status">확정 내역을 불러오는 중이에요.</p>:
         failed?<div className="statebox" role="alert">확정 내역을 불러오지 못했어요. <button className="linkbtn" onClick={load}>다시 시도</button></div>:
-        confirmedByCategory.size===0?<div className="statebox"><h2>아직 확정한 후보가 없어요.</h2><p>웨딩 투어에서 후보를 확정하면 여기에 모여요.</p><button className="soft" onClick={()=>nav("list")}>웨딩 투어 보기</button></div>:
+        <>
+        {confirmedByCategory.size===0?<div className="statebox"><h2>아직 확정한 후보가 없어요.</h2><p>웨딩 투어에서 후보를 확정하면 여기에 모여요.</p><button className="soft" onClick={()=>nav("list")}>웨딩 투어 보기</button></div>:
         <div className="confirmedGroups">{categories.filter(name=>confirmedByCategory.has(name)).map(name=><ConfirmedGroup key={name} title={name} items={confirmedByCategory.get(name)!} linkLabel="후보 보기" onNavigate={()=>{selectCategory(name);nav("list");}} busy={busy} onCancel={toggleConfirmation}/>)}</div>}
+        <h2 className="undecidedTitle">미확정 <span>{undecided.length}개</span></h2>
+        {undecided.length>0&&<div className="confirmedGroups undecidedGroups">
+          {undecided.map(name=><section key={name} className="confirmedModels">
+            <div className="sectionhead"><h3><CircleDashed size={16} aria-hidden="true"/>{name==="본식DVD"&&!checklist.has("DVD")?"DVD":name}</h3></div>
+            <div className="confirmedModel"><CategoryIcon category={name}/></div>
+          </section>)}
+        </div>}
+        </>}
     </section>}
   </main>{edit&&<Editor reviewField={reviewField} row={edit.row} initialDate={edit.initialDate} initialCategory={edit.category??category} categories={categories} peers={rows} close={()=>setEdit(undefined)} saved={saved}/>}
   <div className={notice?"toast":"sr"} role="status">{notice}</div></>;

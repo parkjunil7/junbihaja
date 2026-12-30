@@ -27,10 +27,13 @@ body { color: var(--ink); background: var(--paper); min-height: 100vh; }
 .toast { z-index: 2; background: var(--plum); }
 .tourGrid { display: grid; grid-template-columns: minmax(0, 2.15fr) minmax(246px, 1fr); gap: clamp(28px, 5.5vw, 80px); align-items: start; }
 .tourStops { min-width: 0; }
-.tourStops > h1, .confirmedPage > h1 { font: 700 clamp(32px, 3.45vw, 46px)/1.2 var(--serif); letter-spacing: -.075em; margin: 0 0 24px; }
+.tourStops > h1, .confirmedPage > h1, .undecidedTitle { font: 700 clamp(32px, 3.45vw, 46px)/1.2 var(--serif); letter-spacing: -.075em; margin: 0 0 24px; }
+.confirmedPage > :is(h1,h2) span { font: 600 .52em/1.5 "Malgun Gothic", "Apple SD Gothic Neo", system-ui, sans-serif; color: var(--plum); letter-spacing: -.04em; }
+.undecidedTitle { margin-top: clamp(32px, 4vw, 52px); }
 .confirmedModels { margin-bottom: 32px; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
 .confirmedModels .sectionhead { gap: 10px; }
-.confirmedModels h2 { display: flex; align-items: center; gap: 7px; font-size: .88rem; color: var(--plum); overflow-wrap: anywhere; }
+.confirmedModels .sectionhead :is(h2,h3) { display: flex; align-items: center; gap: 7px; font-size: .88rem; color: var(--plum); overflow-wrap: anywhere; letter-spacing: -.055em; }
+.undecidedGroups .sectionhead { min-height: 32px; }
 .confirmedModels .linkbtn, .cancelConfirmation { font-size: .78rem; color: var(--muted); padding: 6px 2px; }
 .confirmedModel { display: grid; grid-template-columns: 84px minmax(0, 1fr) auto; align-items: center; gap: 16px; padding-top: 8px; }
 .confirmedModel + .confirmedModel { margin-top: 8px; }
@@ -40,7 +43,7 @@ body { color: var(--ink); background: var(--paper); min-height: 100vh; }
 .confirmedValue { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; justify-content: end; }
 .confirmedValue strong { font-variant-numeric: tabular-nums; letter-spacing: -.045em; }
 .confirmedEmpty { color: var(--muted); margin-top: 8px; }
-.confirmedGroups { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 24px 36px; align-items: start; }
+.confirmedGroups { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: 24px 36px; align-items: start; }
 .confirmedGroups .confirmedModels { margin: 0; }
 .journalTools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 5px 0 20px; }
 .journalTools h2 { margin-right: auto; }

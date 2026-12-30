@@ -76,7 +76,7 @@ export default function ExpenseEditor({initial, today, onClose, onSaved}: Props)
           <div className="expenseFields">
             <label>항목<input list="expense-categories" maxLength={50} required placeholder="예식장, 플래너 등"
               value={draft.category} onChange={e => setDraft({...draft, category: e.target.value})}/></label>
-            <datalist id="expense-categories">{["플래너", ...categoryNames, "기타"].map(c => <option key={c} value={c}/>)}</datalist>
+            <datalist id="expense-categories">{[...categoryNames, "기타"].map(c => <option key={c} value={c}/>)}</datalist>
             <label>업체·지출명<input required maxLength={2000} placeholder="업체명 또는 비용 이름"
               value={draft.name} onChange={e => setDraft({...draft, name: e.target.value})}/></label>
           </div>

@@ -27,7 +27,14 @@ const profiles = new Map<string, Profile>(
     ["혼수·가전", "제품·모델", "배송·설치 일정", "보증·사후 관리", ["설치비"]],
   ] as [string,string,string,string,string[]][]).map(([name,material,delivery,care,criteria])=>[name,{material,delivery,care,criteria}])
 );
-export const categoryNames = [...profiles.keys()];
+export const categoryNames = [...profiles.keys(), "플래너"];
+// 묶음 항목은 실제로 사용한 경우에만 개별 준비 항목과 함께 집계한다.
+const packageCategories = new Set(["스드메 패키지", "본식 촬영·영상", "예복·한복"]);
+export const checklistCategories = categoryNames.filter(name=>!packageCategories.has(name));
+export const hiddenUndecidedCategories = new Set(["사회자", "본식 사회자", "혼수·가전", "혼수가전"]);
+export function normalizeCategory(name:string) {
+  return name==="플래너 상담"?"플래너":name;
+}
 export function categoryProfile(name:string):Profile {
   return profiles.get(name) ?? {material:"구성·특징", delivery:"가능 일정", care:"계약·이용 조건", criteria:[]};
 }
