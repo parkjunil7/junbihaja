@@ -1,4 +1,6 @@
 import {db} from "./db";
+import {normalizeCategory} from "./categories";
+import type {Band} from "./model";
 
 export const stages = ["계약금", "중도금", "잔금", "일시불", "기타"] as const;
 export type Payment = {
@@ -19,6 +21,25 @@ export type Expense = {
 
 export function won(amount: number) {
   return amount.toLocaleString("ko-KR") + "원";
+}
+
+export function contractTotals(candidates: Band[], expenses: Expense[]) {
+  const amounts = new Map<string, number | null>();
+  const manual = expenses.filter(item => item.candidate_id === null);
+  for (const item of expenses) {
+    if (item.candidate_id) amounts.set(item.candidate_id, item.total);
+  }
+  // 직접 입력한 지출은 양쪽에서 항목과 업체명이 유일하게 일치해야 한다.
+  for (const row of candidates) {
+    const name = (row.name || row.store).trim();
+    if (!name || amounts.has(row.id)) continue;
+    const matches = manual.filter(item =>
+      normalizeCategory(item.category) === row.category && item.name.trim() === name);
+    if (matches.length !== 1) continue;
+    if (candidates.some(other => other.id !== row.id && other.category === row.category && (other.name || other.store).trim() === name)) continue;
+    amounts.set(row.id, matches[0].total);
+  }
+  return amounts;
 }
 
 export function paidAmount(expense: Expense) {

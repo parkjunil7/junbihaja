@@ -41,9 +41,8 @@ function ExpenseEntry({item, edit}: {item: Expense, edit: () => void}) {
   </article>;
 }
 
-export default function Expenses({candidates, today}: {candidates: Band[], today: string}) {
+export function useExpenses(view: string | null) {
   const [items, setItems] = useState<Expense[]>();
-  const [editing, setEditing] = useState<Expense>();
   const [failed, setFailed] = useState(false);
   const request = useRef(0);
   async function load() {
@@ -56,10 +55,18 @@ export default function Expenses({candidates, today}: {candidates: Band[], today
     }
   }
   useEffect(() => {
+    if (!view) return;
     void load();
     window.addEventListener("focus", load);
     return () => {request.current++;window.removeEventListener("focus", load);};
-  }, []);
+  }, [view]);
+  return {items, failed, load, refreshAfterSave: () => {setItems(undefined);void load();}};
+}
+
+type ExpensesProps = {candidates: Band[], today: string, expenses: ReturnType<typeof useExpenses>};
+export default function Expenses({candidates, today, expenses}: ExpensesProps) {
+  const {items, failed, load, refreshAfterSave} = expenses;
+  const [editing, setEditing] = useState<Expense>();
   function add(category = "", candidate?: Band) {
     setEditing({
       id: crypto.randomUUID(), version: 0, candidate_id: candidate?.id ?? null,
@@ -115,6 +122,6 @@ export default function Expenses({candidates, today}: {candidates: Band[], today
       </>}
     {editing && <ExpenseEditor initial={editing} today={today}
       onClose={() => {setEditing(undefined);void load();}}
-      onSaved={() => {setEditing(undefined);setItems(undefined);void load();}}/>}
+      onSaved={() => {setEditing(undefined);refreshAfterSave();}}/>}
   </section>;
 }

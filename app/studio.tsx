@@ -4,7 +4,8 @@ import {CandidatePhoto,CategoryIcon} from "./photo";
 import {useEffect,useRef,useState} from "react";
 import {Plus, CircleCheck, CircleDashed, RefreshCw, LogOut, Pencil} from "lucide-react";
 import VisitCalendar from "./visit-calendar";
-import Expenses from "./expenses";
+import Expenses,{useExpenses} from "./expenses";
+import {contractTotals,won} from "./expense";
 import Editor from "./editor";
 import {bandName,compareVisits,priceLabel,type ReviewField,type Band} from "./model";
 import {categoryNames,checklistCategories,finalStage,hiddenUndecidedCategories,stageNames} from "./categories";
@@ -16,9 +17,15 @@ function currentView():View {
 }
 type ConfirmedGroupProps={
   title:string,items:Band[],linkLabel:string,onNavigate:()=>void,
+  contracts:ReadonlyMap<string,number|null>,
   busy:boolean,onCancel:(row:Band)=>void,showCategory?:boolean
 };
-function ConfirmedGroup({title,items,linkLabel,onNavigate,busy,onCancel,showCategory}:ConfirmedGroupProps) {
+function ContractAmount({total}:{total:number|null|undefined}) {
+  if(total===undefined)return null;
+  if(total===null)return <small>계약액 미정</small>;
+  return <strong title="지출 내역의 총 계약액"><span className="sr">총 계약액 </span>{won(total)}</strong>;
+}
+function ConfirmedGroup({title,items,contracts,linkLabel,onNavigate,busy,onCancel,showCategory}:ConfirmedGroupProps) {
   return <section className="confirmedModels" aria-label={title}>
     <div className="sectionhead"><h2><CircleCheck size={16} aria-hidden="true"/>{title}</h2>
       <button className="linkbtn" onClick={onNavigate}>{linkLabel}</button></div>
@@ -26,7 +33,7 @@ function ConfirmedGroup({title,items,linkLabel,onNavigate,busy,onCancel,showCate
     {items.map(row=><article key={row.id} className="confirmedModel">
       <CandidatePhoto row={row} alt={bandName(row)+" 사진"}/>
       <div>{showCategory&&<small>{row.category}</small>}<h3>{bandName(row)}</h3></div>
-      <div className="confirmedValue">{row.price&&<strong>{priceLabel(row.price)}</strong>}
+      <div className="confirmedValue"><ContractAmount total={contracts.get(row.id)}/>
         <button className="cancelConfirmation" disabled={busy} onClick={()=>onCancel(row)}>확정 취소</button></div>
     </article>)}
   </section>;
@@ -100,13 +107,18 @@ export default function Studio({memberId,onLogout}:{memberId:string,onLogout:()=
   const categories=[...new Set([...categoryNames,...rows.map(b=>b.category)])];
   const tourRows=rows.filter(row=>!row.comparisonOnly||row.visitDate||row.stage===finalStage);
   const categoryRows=category?tourRows.filter(b=>b.category===category):tourRows;
-  const visibleConfirmed=categoryRows.filter(row=>row.stage===finalStage);
+  const confirmed=rows.filter(row=>row.stage===finalStage);
+  const visibleConfirmed=category?confirmed.filter(row=>row.category===category):confirmed;
   const confirmedByCategory=new Map<string,Band[]>();
-  for(const row of rows){
-    if(row.stage!==finalStage)continue;
+  for(const row of confirmed){
     const group=confirmedByCategory.get(row.category);
     if(group)group.push(row);else confirmedByCategory.set(row.category,[row]);
   }
+  const needsExpenses=view==="expenses"||((view==="confirmed"||view==="list")&&confirmed.length>0);
+  const expenses=useExpenses(needsExpenses?view:null);
+  const contracts=contractTotals(confirmed,expenses.failed?[]:expenses.items??[]);
+  const contractError=expenses.failed&&
+    <p className="statebox" role="alert">총 계약액을 불러오지 못했어요. <button className="linkbtn" onClick={expenses.load}>다시 시도</button></p>;
   const checklist=new Set([...checklistCategories,...rows.filter(row=>row.stage!=="제외").map(row=>row.category)]);
   const undecided=categories.filter(name=>checklist.has(name)&&!confirmedByCategory.has(name)&&!hiddenUndecidedCategories.has(name));
   const stages=category?stageNames(category):["관심 있음","검토 중","착용해 봄",finalStage,"제외"];
@@ -121,7 +133,8 @@ export default function Studio({memberId,onLogout}:{memberId:string,onLogout:()=
     <button className="logout" disabled={busy} aria-label="로그아웃" title="로그아웃" onClick={()=>onLogout().catch(()=>setNotice("로그아웃하지 못했어요. 다시 시도해 주세요."))}><LogOut size={16}/><span>로그아웃</span></button>
   </nav></div></header><main className="wrap">
   {view==="list"?<div className="tourGrid"><section className="tourStops"><h1>웨딩 투어</h1>
-  {!pending&&!failed&&(category||visibleConfirmed.length>0)&&<ConfirmedGroup title={category?category+" 확정":"확정"} items={visibleConfirmed}
+  {visibleConfirmed.length>0&&contractError}
+  {!pending&&!failed&&(category||visibleConfirmed.length>0)&&<ConfirmedGroup title={category?category+" 확정":"확정"} items={visibleConfirmed} contracts={contracts}
     showCategory={!category} linkLabel="전체 확정 보기" onNavigate={()=>nav("confirmed")} busy={busy} onCancel={toggleConfirmation}/>}
   <div className="journalTools"><h2>방문 일지 <span>{filtered.length}</span></h2>
     <div className="tourFilters"><select aria-label="준비 항목" value={category} onChange={e=>selectCategory(e.target.value)}><option value="">모든 항목</option>{categories.map(c=><option key={c}>{c}</option>)}</select>
@@ -146,13 +159,18 @@ export default function Studio({memberId,onLogout}:{memberId:string,onLogout:()=
           ++sequence.current;
           setRows(list=>[...added,...list.filter(row=>!added.some(item=>item.id===row.id))]);
         }}/>):
-    view==="expenses"?<Expenses candidates={rows.filter(row=>row.stage===finalStage)} today={today}/>:
+    view==="expenses"?<Expenses candidates={confirmed} today={today} expenses={expenses}/>:
     <section className="confirmedPage"><h1>확정 {!pending&&!failed&&<span>{confirmedByCategory.size}개</span>}</h1>
       {pending?<p className="statebox" role="status">확정 내역을 불러오는 중이에요.</p>:
         failed?<div className="statebox" role="alert">확정 내역을 불러오지 못했어요. <button className="linkbtn" onClick={load}>다시 시도</button></div>:
         <>
         {confirmedByCategory.size===0?<div className="statebox"><h2>아직 확정한 후보가 없어요.</h2><p>웨딩 투어에서 후보를 확정하면 여기에 모여요.</p><button className="soft" onClick={()=>nav("list")}>웨딩 투어 보기</button></div>:
-        <div className="confirmedGroups">{categories.filter(name=>confirmedByCategory.has(name)).map(name=><ConfirmedGroup key={name} title={name} items={confirmedByCategory.get(name)!} linkLabel="후보 보기" onNavigate={()=>{selectCategory(name);nav("list");}} busy={busy} onCancel={toggleConfirmation}/>)}</div>}
+        <>
+          {contractError}
+          <div className="confirmedGroups">{categories.filter(name=>confirmedByCategory.has(name)).map(name=>
+            <ConfirmedGroup key={name} title={name} items={confirmedByCategory.get(name)!} contracts={contracts}
+              linkLabel="후보 보기" onNavigate={()=>{selectCategory(name);nav("list");}} busy={busy} onCancel={toggleConfirmation}/>)}</div>
+        </>}
         <h2 className="undecidedTitle">미확정 <span>{undecided.length}개</span></h2>
         {undecided.length>0&&<div className="confirmedGroups undecidedGroups">
           {undecided.map(name=><section key={name} className="confirmedModels">
